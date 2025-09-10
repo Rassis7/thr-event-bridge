@@ -1,0 +1,37 @@
+services:
+  app:
+    build:
+      context: .
+      target: builder
+    volumes:
+      - .:/usr/src/app
+      - /usr/src/app/node_modules
+    container_name: thr-event-bridge-app
+    restart: always
+    ports:
+      - 3000
+    command: npm run dev
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - th-event-bridge
+
+  nginx:
+    build:
+      dockerfile: ./nginx/Dockerfile
+      context: .
+    image: nginx
+    container_name: th-event-bridge-nginx
+    ports:
+      - 8080:80
+    networks:
+      - th-event-bridge
+    depends_on:
+      app:
+        condition: service_healthy
+
+networks:
+  th-event-bridge:
